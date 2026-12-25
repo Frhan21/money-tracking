@@ -1,0 +1,180 @@
+// Skema database Money Tracking and Planner (tampilkan di https://dbdiagram.io)
+// Sumber kebenaran: prisma/schema.prisma. Ubah di sana dulu, lalu samakan file ini.
+// Soft delete (deleted_at) di semua tabel kecuali accounts.
+
+Enum TransactionType {
+  INCOME
+  EXPENSE
+}
+
+Enum WalletType {
+  CASH
+  BANK
+  E_WALLET
+  INVESTMENT
+  OTHER
+}
+
+Enum BudgetPeriod {
+  WEEKLY
+  MONTHLY
+  YEARLY
+}
+
+Enum GoalStatus {
+  ACTIVE
+  INACTIVE
+  COMPLETED
+  CANCELLED
+}
+
+Table users {
+  id uuid [pk]
+  name text [not null]
+  username text [not null, unique]
+  email text [not null, unique]
+  password_hash text [note: 'null untuk user OAuth']
+  created_at timestamp [not null, default: `now()`]
+  updated_at timestamp [not null, default: `now()`]
+  deleted_at timestamp
+}
+
+Table accounts {
+  id uuid [pk]
+  user_id uuid [not null]
+  provider text [not null, note: 'google | github']
+  provider_account_id text [not null]
+  created_at timestamp [not null, default: `now()`]
+
+  indexes {
+    (provider, provider_account_id) [unique]
+    user_id
+  }
+}
+
+Table wallets {
+  id uuid [pk]
+  user_id uuid [not null]
+  name text [not null]
+  type WalletType [not null]
+  initial_balance decimal(15,2) [not null, default: 0]
+  created_at timestamp [not null, default: `now()`]
+  updated_at timestamp [not null, default: `now()`]
+  deleted_at timestamp
+
+  indexes {
+    user_id
+  }
+}
+
+Table categories {
+  id uuid [pk]
+  user_id uuid [not null]
+  name text [not null]
+  type TransactionType [not null]
+  created_at timestamp [not null, default: `now()`]
+  updated_at timestamp [not null, default: `now()`]
+  deleted_at timestamp
+
+  indexes {
+    (user_id, name, type) [unique]
+  }
+}
+
+Table transactions {
+  id uuid [pk]
+  user_id uuid [not null]
+  wallet_id uuid [not null]
+  category_id uuid [not null, note: 'tipe transaksi = categories.type']
+  name text [not null]
+  amount decimal(15,2) [not null]
+  description text
+  transaction_date date [not null]
+  created_at timestamp [not null, default: `now()`]
+  updated_at timestamp [not null, default: `now()`]
+  deleted_at timestamp
+
+  indexes {
+    (user_id, transaction_date)
+    wallet_id
+    category_id
+  }
+}
+
+Table budget_plans {
+  id uuid [pk]
+  user_id uuid [not null]
+  name text [not null]
+  income_amount decimal(15,2) [not null, note: 'rencana pemasukan per periode']
+  period BudgetPeriod [not null]
+  start_date date [not null]
+  end_date date
+  created_at timestamp [not null, default: `now()`]
+  updated_at timestamp [not null, default: `now()`]
+  deleted_at timestamp
+
+  indexes {
+    user_id
+  }
+}
+
+Table budget_allocations {
+  id uuid [pk]
+  budget_plan_id uuid [not null]
+  category_id uuid [not null]
+  percentage decimal(5,2) [not null]
+  created_at timestamp [not null, default: `now()`]
+  updated_at timestamp [not null, default: `now()`]
+  deleted_at timestamp
+
+  indexes {
+    (budget_plan_id, category_id) [unique]
+    category_id
+  }
+}
+
+Table goals {
+  id uuid [pk]
+  user_id uuid [not null]
+  name text [not null]
+  target_amount decimal(15,2) [not null]
+  deadline date
+  status GoalStatus [not null, default: 'ACTIVE']
+  created_at timestamp [not null, default: `now()`]
+  updated_at timestamp [not null, default: `now()`]
+  deleted_at timestamp
+
+  indexes {
+    user_id
+  }
+}
+
+Table contributions {
+  id uuid [pk]
+  goal_id uuid [not null]
+  wallet_id uuid [not null]
+  amount decimal(15,2) [not null]
+  note text
+  contribution_date date [not null]
+  created_at timestamp [not null, default: `now()`]
+  updated_at timestamp [not null, default: `now()`]
+  deleted_at timestamp
+
+  indexes {
+    goal_id
+    wallet_id
+  }
+}
+
+Ref: accounts.user_id > users.id [delete: cascade]
+Ref: wallets.user_id > users.id [delete: cascade]
+Ref: categories.user_id > users.id [delete: cascade]
+Ref: transactions.user_id > users.id [delete: cascade]
+Ref: transactions.wallet_id > wallets.id [delete: no action]
+Ref: transactions.category_id > categories.id [delete: no action]
+Ref: budget_plans.user_id > users.id [delete: cascade]
+Ref: budget_allocations.budget_plan_id > budget_plans.id [delete: cascade]
+Ref: budget_allocations.category_id > categories.id [delete: no action]
+Ref: goals.user_id > users.id [delete: cascade]
+Ref: contributions.goal_id > goals.id [delete: cascade]
+Ref: contributions.wallet_id > wallets.id [delete: no action]

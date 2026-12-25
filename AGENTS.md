@@ -4,13 +4,23 @@ Aturan kerja agent untuk pengembangan aplikasi **Money Tracking and Planner**. B
 
 ## Sumber Kebenaran (baca dulu, sesuai kebutuhan)
 
-| File                          | Isi                                                                                                                                                    |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `docs/PRD.md`                 | PRD: tujuan, ruang lingkup, kebutuhan fungsional (F-\*), peran & hak akses, alur utama                                                                 |
-| `docs/IMPLEMENTATION-PLAN.md` | Rencana implementasi: fase P0–P11, matriks versi, desain auth, modul & endpoint, **acceptance criteria**, testing, keamanan, risiko, keputusan terbuka |
-| `docs/ARCHITECTURE.md`        | Arsitektur sistem, stack (dikunci), kebutuhan non-fungsional                                                                                           |
-| `docs/database/SCHEMA.dbml`   | Skema database visual kanonis (selaras `docs/PRD.md` & `docs/IMPLEMENTATION-PLAN.md`)                                                                  |
-| `docs/DESIGN-SYSTEM.md`       | Token warna, tipografi, komponen UI                                                                                                                    |
+| File                        | Isi                                                      |
+| --------------------------- | -------------------------------------------------------- |
+| `docs/PRD.md`               | Tujuan, fitur (F-\*), aturan bisnis, alur utama          |
+| `docs/ARCHITECTURE.md`      | Stack, alur data, struktur folder, auth, response API    |
+| `prisma/schema.prisma`      | Skema database (kanonis)                                 |
+| `docs/database/schema.dbml` | Versi visual skema, harus selaras dengan `schema.prisma` |
+| `docs/DESIGN-SYSTEM.md`     | Neobrutalism: token warna, komponen, layout mobile/desktop |
+
+## YAGNI (WAJIB)
+
+Proyek ini sekaligus bahan belajar. Kode yang sedikit dan jelas lebih baik daripada yang "siap untuk nanti".
+
+- Kerjakan hanya yang diminta dan tercantum di PRD. Ide tambahan cukup disebut, jangan dibuat.
+- Pakai yang sudah ada dulu: kode di repo, fitur platform, dependensi terpasang.
+- Tanpa layer, wrapper, opsi, atau dependensi "untuk berjaga-jaga".
+- Validasi input, cek kepemilikan data, keamanan, dan aksesibilitas tidak boleh dipangkas.
+- Jelaskan singkat **alasan** tiap keputusan teknis agar bisa dipelajari.
 
 ## Workflow Agentic (WAJIB)
 
@@ -38,14 +48,14 @@ Setelah Fase 1 selesai, jalankan berurutan:
 1. **`/to-spec`** — synthesize spec dari hasil interview (tanpa interview ulang). Tentukan seam testing dulu dan konfirmasi ke user. Spec ditulis ke `docs/issue/<feature-slug>/spec.md`
 2. **`/to-tickets`** — pecah spec menjadi tracer-bullet tickets. Quiz granularity + blocking edges ke user, lalu tulis **satu file per ticket** ke `docs/issue/<feature-slug>/issues/<NN>-<slug>.md` (mulai `01`, urut dependency — blocker duluan)
 
-Ticket harus **tracer-bullet vertikal**: potongan tipis tapi lengkap lintas layer (schema → API → UI → test), bukan horizontal per-layer. Format file ticket mengikuti template di `docs/agents/issue-tracker.md`: `What to build`, `Blocked by`, `Status: ready-for-agent`, checklist acceptance criteria.
+Ticket harus **tracer-bullet vertikal**: potongan tipis tapi lengkap lintas layer (schema → API → UI → test), bukan horizontal per-layer. Isi file ticket: `What to build`, `Blocked by`, `Status: ready-for-agent`, checklist acceptance criteria.
 
 ### Fase 3 — Implementasi (`implement`)
 
 Langsung implementasikan dari ticket + spec:
 
 1. Ambil **frontier ticket** (semua blocker-nya sudah `resolved`) dari `docs/issue/<feature-slug>/issues/`
-2. Kerjakan via `/implement` — panggil `/tdd` di seam yang sudah disepakati, jalankan typecheck sering, test suite penuh sekali di akhir. Repo ini belum punya test framework, jadi saat Fase 2 menentukan seam, konfirmasi ke user dulu apakah perlu setup test runner atau verifikasi lewat lint + build + smoke test
+2. Kerjakan via `/implement` — panggil `/tdd` di seam yang sudah disepakati, jalankan typecheck sering, test suite penuh sekali di akhir. Test memakai `bun test` (bawaan Bun) untuk logika bisnis; sisanya diverifikasi lewat lint + build + smoke test
 3. Setelah selesai, panggil `/code-review` untuk review hasil kerja, lalu perbaiki semua temuan
 4. Update file ticket: `Status: resolved` + catat hasil di `## Comments` (atau `## Answer`)
 5. Selesai — **jangan commit otomatis**. Tampilkan `git status` + `git diff --stat` plus ringkasan singkat hasil kerja, lalu tunggu user commit sendiri (lihat `## Git & GitHub (WAJIB)`)
@@ -84,78 +94,61 @@ docs/issue/
 
 ### Kalau sebuah langkah butuh commit/push
 
-Berhenti dan minta persetujuan. Sebutkan command persisnya, branch tujuan, dan isi perubahan. Contoh: "Saya siap commit `feat: skema database alumni` ke branch `main` (12 file). Lanjut?" — "melanjutkan workflow" **bukan** izin commit.
+Berhenti dan minta persetujuan. Sebutkan command persisnya, branch tujuan, dan isi perubahan. Contoh: "Saya siap commit `feat: skema database keuangan` ke branch `main` (12 file). Lanjut?" — "melanjutkan workflow" **bukan** izin commit.
 
 ### Lain-lain
 
 - Jangan pernah commit file sensitif: `.env`, `.env.*` (kecuali `.env.example`), kredensial, token, `*.key`
-- Kalau user minta commit, pakai Conventional Commits sesuai `commitlint.config.cjs`
+- Kalau user minta commit, pakai Conventional Commits
 
 ## Stack
 
-- **Framework**: Next.js 16 (App Router, Turbopack), React 19, TypeScript (strict)
-- **Styling/UI**: Tailwind CSS v4 + shadcn/ui (CSS variables), lucide-react, next-themes (light/dark)
-- **Validasi/Form**: Zod 4 + react-hook-form (satu schema untuk form & API)
-- **Data fetching**: halaman publik = Server Component + service; dashboard = axios + TanStack Query + TanStack Table v8 (pagination server-side)
-- **Auth**: NextAuth/Auth.js v5 (Credentials + Google + GitHub), Prisma adapter, JWT di cookie httpOnly
-- **DB**: Prisma ORM 7.10.1 (stabil, di-pin eksplisit — dist-tag `latest` menunjuk 8.x RC; generator `prisma-client` + `@prisma/adapter-pg`) + PostgreSQL
-- **Media**: Cloudinary (lampiran task, foto profil)
-- **Testing**: Vitest + React Testing Library + Playwright (axe untuk a11y)
-- **Deploy**: Vercel + GitHub Actions · **Tooling**: ESLint 9 flat, Prettier, Husky, commitlint, Commitizen
-
-Matriks versi terverifikasi: `docs/IMPLEMENTATION-PLAN.md §3`. Catatan kunci: `middleware.ts` → `proxy.ts`, `next lint` dihapus (pakai ESLint CLI), `revalidateTag` wajib 2 argumen, TanStack Table **pin v8** (bukan v9 alpha), Node target 22 (`.nvmrc`).
+- **Framework**: Next.js 16 (App Router), React 19, TypeScript (strict)
+- **UI**: Tailwind CSS v4 + shadcn/ui (`base-nova`, Base UI), lucide-react, gaya neobrutalism, light/dark
+- **Data**: Server Component untuk membaca; axios + TanStack Query untuk mutasi di client
+- **Auth**: NextAuth **v4** (Credentials + Google + GitHub), JWT tanpa adapter
+- **DB**: PostgreSQL + Prisma 7 (`prisma-client` + `@prisma/adapter-pg`), config di `prisma7.config.ts`
+- **Ditambah saat fiturnya dikerjakan**: zod, bcryptjs, next-themes
 
 ## Commands
 
-| Command                   | Description                   |
-| ------------------------- | ----------------------------- |
-| `bun run dev`             | Dev server localhost:3000     |
-| `bun run build`           | Production build              |
-| `bun run lint`            | ESLint                        |
-| `bun run typecheck`       | `tsc --noEmit`                |
-| `bun run test`            | Vitest (unit + integrasi)     |
-| `bun run test:e2e`        | Playwright                    |
-| `bunx prisma generate`    | Regenerate Prisma Client      |
-| `bunx prisma migrate dev` | Migrasi ke DB dev             |
-| `bun run commit`          | Commitizen interactive commit |
+| Command                   | Description                                  |
+| ------------------------- | -------------------------------------------- |
+| `bun run dev`             | Dev server localhost:3000                    |
+| `bun run build`           | Production build (termasuk typecheck)        |
+| `bun run lint`            | ESLint                                       |
+| `bun test`                | Test logika bisnis                           |
+| `bunx prisma generate`    | Regenerate Prisma Client                     |
+| `bunx prisma migrate dev` | Migrasi ke DB dev                            |
 
 ## Project Structure
 
-Struktur folder lengkap: `docs/ARCHITECTURE.md §4`. Ringkasan:
+Struktur lengkap: `docs/ARCHITECTURE.md §4`. Tanpa folder `src/`.
 
 ```
-src/app        # routes (App Router): (auth), (app), api/v1
-src/components # ui/ (shadcn), layout/, features/
-src/server     # db.ts, auth.ts, services/, repositories/, dto/
-src/lib        # validation/, utils/, cloudinary.ts
-src/proxy.ts   # proteksi route (Next 16)
-prisma/        # schema.prisma, seed.ts, migrations/
+app/              # routes: (auth), (app), api
+components/       # ui/ (shadcn) + komponen aplikasi
+server/           # auth.ts, services/
+lib/              # prisma.ts, utils.ts, format.ts, validation/
+proxy.ts          # redirect route yang butuh login (Next 16)
+prisma/           # schema.prisma, migrations/
 ```
 
 ## Architecture Patterns
 
 ```
-
-Dashboard (client) → axios/TanStack Query → /api/v1 (zod parse + guard) → server/services
-→ server/repositories → Prisma 7 → PostgreSQL
-Halaman publik → Server Component → server/services (Prisma langsung, 'use cache' + cacheTag)
-
+Baca:  Server Component → server/services → Prisma → PostgreSQL
+Tulis: Client form → app/api (session + zod) → server/services → Prisma → PostgreSQL
 ```
 
 Aturan batas layer (tidak boleh dilanggar):
 
-1. Route handler `/api/v1` **tipis**: parse zod → panggil service → bungkus response envelope. Tidak ada query Prisma di route.
-2. Otorisasi & aturan bisnis ada di `server/services` (`requireAlumni()` / `requireAdmin()`), bukan hanya di middleware.
-3. `server/repositories` hanya Prisma; tidak tahu HTTP/session.
-4. Client tidak pernah menerima model Prisma mentah — selalu DTO dari `server/dto` yang sudah diproyeksikan privacy.
-5. Satu sumber validasi: schema zod di `lib/validation` dipakai form dan route.
-6. Data pribadi keluar dari server hanya lewat `lib/utils/privacy-projection.ts`.
-
-## Referensi Aturan Agent
-
-- `docs/agents/ISSUE-TRACKER.md` — pelacakan issue & spec markdown lokal
-- `docs/agents/TRIAGE-LABELS.md` — label status ticket
-- `docs/agents/DOMAIN.md` — dokumentasi domain (CONTEXT.md + ADR)
+1. Route handler tipis: session → parse zod → service → JSON. Tidak ada query Prisma di route.
+2. Aturan bisnis dan cek kepemilikan ada di `server/services`, bukan hanya di `proxy.ts`.
+3. `userId` selalu dari session, tidak pernah dari input client.
+4. Semua query memfilter `deletedAt: null` (soft delete).
+5. Jangan kirim `passwordHash` atau objek `Decimal` mentah ke client.
+6. Satu sumber validasi: schema zod di `lib/validation` dipakai form dan route.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

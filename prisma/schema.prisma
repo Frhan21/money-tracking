@@ -12,17 +12,209 @@ datasource db {
   provider = "postgresql"
 }
 
+// Konvensi: model singular, field camelCase, kolom & tabel snake_case lewat @map/@@map.
+// Soft delete (deletedAt) di semua tabel kecuali accounts: query wajib memfilter deletedAt = null.
+
+enum TransactionType {
+  INCOME
+  EXPENSE
+}
+
+enum WalletType {
+  CASH
+  BANK
+  E_WALLET
+  INVESTMENT
+  OTHER
+}
+
+enum BudgetPeriod {
+  WEEKLY
+  MONTHLY
+  YEARLY
+}
+
+enum GoalStatus {
+  ACTIVE
+  INACTIVE
+  COMPLETED
+  CANCELLED
+}
+
 model User {
-  id       String @id @default(uuid())
+  id       String @id @default(uuid()) @db.Uuid
   name     String
   username String @unique
   email    String @unique
 
-  // Nullable 
-  password_hash String?
+  // Kosong untuk user yang daftar lewat OAuth
+  passwordHash String? @map("password_hash")
 
-  created_at DateTime @default(now())
-  updated_at DateTime @default(now()) @updatedAt
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  accounts     Account[]
+  wallets      Wallet[]
+  categories   Category[]
+  transactions Transaction[]
+  budgetPlans  BudgetPlan[]
+  goals        Goal[]
 
   @@map("users")
+}
+
+// Identitas login OAuth. Token Google/GitHub sengaja tidak disimpan.
+model Account {
+  id                String   @id @default(uuid()) @db.Uuid
+  userId            String   @map("user_id") @db.Uuid
+  provider          String
+  providerAccountId String   @map("provider_account_id")
+  createdAt         DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+  @@map("accounts")
+}
+
+model Wallet {
+  id             String     @id @default(uuid()) @db.Uuid
+  userId         String     @map("user_id") @db.Uuid
+  name           String
+  type           WalletType
+  initialBalance Decimal    @default(0) @map("initial_balance") @db.Decimal(15, 2)
+
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions  Transaction[]
+  contributions Contribution[]
+
+  @@index([userId])
+  @@map("wallets")
+}
+
+model Category {
+  id     String          @id @default(uuid()) @db.Uuid
+  userId String          @map("user_id") @db.Uuid
+  name   String
+  type   TransactionType
+
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  user              User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions      Transaction[]
+  budgetAllocations BudgetAllocation[]
+
+  @@unique([userId, name, type])
+  @@map("categories")
+}
+
+// Tipe (pemasukan/pengeluaran) mengikuti category.type
+model Transaction {
+  id              String   @id @default(uuid()) @db.Uuid
+  userId          String   @map("user_id") @db.Uuid
+  walletId        String   @map("wallet_id") @db.Uuid
+  categoryId      String   @map("category_id") @db.Uuid
+  name            String
+  amount          Decimal  @db.Decimal(15, 2)
+  description     String?
+  transactionDate DateTime @map("transaction_date") @db.Date
+
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  wallet   Wallet   @relation(fields: [walletId], references: [id], onDelete: NoAction)
+  category Category @relation(fields: [categoryId], references: [id], onDelete: NoAction)
+
+  @@index([userId, transactionDate])
+  @@index([walletId])
+  @@index([categoryId])
+  @@map("transactions")
+}
+
+model BudgetPlan {
+  id           String       @id @default(uuid()) @db.Uuid
+  userId       String       @map("user_id") @db.Uuid
+  name         String
+  incomeAmount Decimal      @map("income_amount") @db.Decimal(15, 2)
+  period       BudgetPeriod
+  startDate    DateTime     @map("start_date") @db.Date
+  endDate      DateTime?    @map("end_date") @db.Date
+
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  user        User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  allocations BudgetAllocation[]
+
+  @@index([userId])
+  @@map("budget_plans")
+}
+
+model BudgetAllocation {
+  id           String  @id @default(uuid()) @db.Uuid
+  budgetPlanId String  @map("budget_plan_id") @db.Uuid
+  categoryId   String  @map("category_id") @db.Uuid
+  percentage   Decimal @db.Decimal(5, 2)
+
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  budgetPlan BudgetPlan @relation(fields: [budgetPlanId], references: [id], onDelete: Cascade)
+  category   Category   @relation(fields: [categoryId], references: [id], onDelete: NoAction)
+
+  @@unique([budgetPlanId, categoryId])
+  @@index([categoryId])
+  @@map("budget_allocations")
+}
+
+// Jumlah terkumpul tidak disimpan: dihitung dari contributions
+model Goal {
+  id           String     @id @default(uuid()) @db.Uuid
+  userId       String     @map("user_id") @db.Uuid
+  name         String
+  targetAmount Decimal    @map("target_amount") @db.Decimal(15, 2)
+  deadline     DateTime?  @db.Date
+  status       GoalStatus @default(ACTIVE)
+
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  contributions Contribution[]
+
+  @@index([userId])
+  @@map("goals")
+}
+
+model Contribution {
+  id               String   @id @default(uuid()) @db.Uuid
+  goalId           String   @map("goal_id") @db.Uuid
+  walletId         String   @map("wallet_id") @db.Uuid
+  amount           Decimal  @db.Decimal(15, 2)
+  note             String?
+  contributionDate DateTime @map("contribution_date") @db.Date
+
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  goal   Goal   @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  wallet Wallet @relation(fields: [walletId], references: [id], onDelete: NoAction)
+
+  @@index([goalId])
+  @@index([walletId])
+  @@map("contributions")
 }
