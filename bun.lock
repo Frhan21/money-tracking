@@ -10,6 +10,7 @@
         "@prisma/client": "7",
         "@tanstack/react-query": "^5.108.9",
         "axios": "^1.23.0",
+        "bcryptjs": "^3.0.3",
         "class-variance-authority": "^0.7.1",
         "cn": "^0.5.2",
         "dotenv": "^18.0.10",
@@ -21,6 +22,7 @@
         "react-dom": "19.3.1",
         "shadcn": "^4.24.1",
         "tw-animate-css": "^1.5.0",
+        "zod": "^4.6.7",
       },
       "devDependencies": {
         "@tailwindcss/turbopack": "4.3.3",
@@ -552,6 +554,8 @@
     "balanced-match": ["balanced-match@4.0.4", "", {}, "sha512-BLrgEcRTwX2o6gGxGOCNyMvGSp35YofuYzw9h1IMTRmKqttAZZVU67bdb9Pr2vUHA8+j3i2tJfjO6C6+4myGTA=="],
 
     "baseline-browser-mapping": ["baseline-browser-mapping@2.11.46", "", { "bin": { "baseline-browser-mapping": "dist/cli.cjs" } }, "sha512-Jk24mGVzPSBapc3c6BQYCfVl0utM/TSF2m45rv7N751py9N6Xyfu+gDyAXEUxxREstjLmpCgHq4ucYuQaP9BQQ=="],
+
+    "bcryptjs": ["bcryptjs@3.0.3", "", { "bin": { "bcrypt": "bin/bcrypt" } }, "sha512-GlF5wPWnSa/X5LKM1o0wz0suXIINz1iHRLvTS+sLyi7XPbe5ycmYI3DlZqVGZZtDgl4DmasFg7gOB3JYbphV5g=="],
 
     "better-result": ["better-result@2.10.0", "", {}, "sha512-oQhh0y1qo2/ZKdAAEvHZAqKKiHOFU5k/bW96fE2ScgQOVkJRiHwB+nOS1SgFsYqRlxMDWvefXi9Q3px7QvgNDw=="],
 
