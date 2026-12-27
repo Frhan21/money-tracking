@@ -10,6 +10,7 @@ export type SessionMode = "verify" | "rotate";
 
 export const authOptions: NextAuthOptions = {
     session: { strategy: "jwt", maxAge: 7 * 24 * 60 * 60 },
+    pages: { signIn: "/login", error: "/login" },
     providers: [
         GoogleProvider({
             clientId: process.env.OAUTH_GOOGLE_ID!,
@@ -40,7 +41,8 @@ export const authOptions: NextAuthOptions = {
             if (account.provider === "google" && !(profile as { email_verified?: boolean }).email_verified)
                 return false;
 
-            return loginOAuth(account.provider, account.providerAccountId, user.email, user.name);
+            const allowed = await loginOAuth(account.provider, account.providerAccountId, user.email, user.name);
+            return allowed || "/login?error=AccountExists";
         },
         async jwt({ token, user, account }) {
             if (account) {

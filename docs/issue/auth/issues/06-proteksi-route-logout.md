@@ -12,7 +12,6 @@ Halaman aplikasi hanya bisa dibuka setelah login, dan pengguna bisa keluar.
 
 ## Acceptance criteria
 
-- [ ] `proxy.ts` mengarahkan yang belum login ke `/login`
 - [ ] `requireUserId()` mengecek session dan user masih aktif (`deletedAt` kosong)
 - [ ] Tombol logout
 - [ ] Smoke test: akses tanpa login, login, logout

@@ -10,7 +10,7 @@ datanya sendiri.
 
 ## Cakupan
 
-- F-01: register (nama, username, email, password minimal 8 karakter) dan login email + password.
+- F-01: register (nama, username, email, password minimal 6 karakter berisi huruf dan angka) dan login email + password.
 - F-02: login Google dan GitHub; akun baru dibuat otomatis; email yang sudah dipakai cara lain
   ditolak dengan pesan jelas.
 - Akun baru mendapat kategori bawaan (PRD §6, F-04).
@@ -42,3 +42,11 @@ Penyelarasannya ada di [ticket 07](issues/07-selaraskan-skema-struktur.md).
 - `registerSchema` / `loginSchema`: aturan input.
 - `auth.service`: duplikat email/username, password salah, bentrok email OAuth.
 - Sisanya: lint, build, dan smoke test.
+
+## Halaman login dan register (dikonfirmasi 2026-12-27)
+
+- Acuan desain: `docs/DESIGN-SYSTEM.md`.
+- Dua panel di desktop (panel kuning di kiri, form di kanan); di mobile panel menjadi header.
+- Setelah register, pengguna langsung login dan masuk ke `/`.
+- Validasi form memakai schema zod yang sama dengan API.
+- `pages.signIn` dan `pages.error` ke `/login`; `proxy.ts` mengarahkan yang belum login ke `/login`.

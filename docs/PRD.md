@@ -23,7 +23,7 @@ admin, role, atau berbagi data antar pengguna.
 
 | ID   | Fitur            | Detail                                                                                                                    |
 | ---- | ---------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| F-01 | Register & login | Nama, username, email, password (minimal 8 karakter). Login dengan email + password.                                      |
+| F-01 | Register & login | Nama, username, email, password (minimal 6 karakter, berisi huruf dan angka). Login dengan email + password.                                      |
 | F-02 | Login OAuth      | Google dan GitHub. Akun baru dibuat otomatis. Jika email sudah dipakai cara login lain, login ditolak dengan pesan jelas. |
 | F-03 | Wallet           | CRUD wallet (cash, bank, e-wallet, investasi, lainnya) dengan saldo awal. Menampilkan saldo saat ini.                     |
 | F-04 | Kategori         | CRUD kategori pemasukan/pengeluaran. Akun baru langsung mendapat kategori bawaan.                                         |

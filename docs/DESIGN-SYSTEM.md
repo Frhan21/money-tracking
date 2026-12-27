@@ -90,6 +90,7 @@ Tambahkan juga:
 ## 3. Tipografi
 
 - Font: **Space Grotesk** (`next/font/google`, variabel `--font-space-grotesk`). Satu font saja.
+- Wordmark: `MoneyPlan` bold rapat (`-0.04em`), huruf "o" berupa koin, dan "Plan" kuning di atas blok hitam yang miring.
 - Judul: bold. Body: 16px (input juga 16px agar iOS tidak auto-zoom).
 - Angka uang: `tabular-nums`, format `Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 })`.
 - Saldo utama: 32px mobile, 40px desktop.

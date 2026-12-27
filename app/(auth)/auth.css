@@ -1,0 +1,256 @@
+/* Gerak halaman auth. Keadaan maskot dibaca dari form lewat :has(), jadi tanpa JavaScript. */
+
+.auth-scene {
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --look: 0 5px; /* form ada di bawah maskot */
+}
+
+.auth-sheet {
+  animation: auth-rise 600ms var(--ease-out) backwards;
+}
+
+.mascot {
+  animation: mascot-pop 700ms 150ms var(--ease-out) backwards;
+}
+
+/* Wordmark: koin menggelinding masuk, lalu "Plan" distempel. */
+.wordmark-coin {
+  animation: wordmark-roll 700ms 250ms var(--ease-out) backwards;
+}
+.wordmark-stamp {
+  rotate: -4deg;
+  animation: wordmark-stamp 450ms 650ms var(--ease-out) backwards;
+}
+
+/* Manfaat: yang lama naik keluar, yang baru naik masuk. */
+.benefit > * {
+  transition:
+    translate 500ms var(--delay) var(--ease-out),
+    opacity 200ms var(--delay),
+    visibility 0s var(--delay);
+  --delay: 140ms; /* menunggu teks lama keluar, supaya tidak bertumpuk */
+}
+.benefit > :last-child {
+  --delay: 210ms;
+}
+.benefit:not([data-state="active"]) > * {
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 2.5rem;
+  transition:
+    translate 140ms ease-in,
+    opacity 140ms,
+    visibility 0s 140ms;
+}
+.benefit[data-state="past"] > * {
+  translate: 0 -2.5rem;
+}
+.benefit-timer {
+  transform-origin: left;
+  animation: benefit-timer 4s linear;
+}
+
+/* Benda yang tidak aktif turun ke dalam dompet; yang baru menunggu yang lama masuk. */
+.mascot-item {
+  translate: 0 115px;
+  transition: translate 250ms ease-in;
+}
+.mascot-item[data-active="true"] {
+  translate: 0 0;
+  transition: translate 600ms 200ms var(--ease-out);
+}
+
+/* Koin jatuh, dompet memantul, lalu berkedip. Dua kali saja: gerak otomatis tidak boleh lebih dari 5 detik. */
+.mascot-coin {
+  translate: 0 60px; /* posisi diam: tersembunyi di balik dompet */
+  animation: mascot-coin 2.4s 700ms 2;
+}
+.mascot-body {
+  transform-origin: 50% 100%;
+  transform-box: fill-box;
+  animation: mascot-catch 2.4s 700ms 2;
+}
+.mascot-eye {
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: mascot-blink 2.4s 700ms 2;
+}
+
+.mascot-pupil,
+.mascot-hand {
+  transition: translate 350ms var(--ease-out);
+}
+.mascot-smile,
+.mascot-frown {
+  transition: opacity 150ms;
+}
+.mascot-frown {
+  opacity: 0;
+}
+
+/* Melirik ke form saat mengisi. */
+.auth-scene:has(input:focus) .mascot-pupil {
+  translate: var(--look);
+}
+
+/* Menutup mata saat mengetik password, mengintip saat password ditampilkan. */
+.auth-scene:has([data-password]:focus-within) .mascot-hand-left {
+  translate: 34px -58px;
+}
+.auth-scene:has([data-password]:focus-within) .mascot-hand-right {
+  translate: -34px -58px;
+}
+.auth-scene:has([data-password]:focus-within input[type="text"]) .mascot-hand-right {
+  translate: -34px -26px;
+}
+
+/* Form yang tidak aktif tetap ada di DOM dengan display: none, jadi error-nya diabaikan. */
+.auth-scene:has(.auth-form:not([style*="display: none"]) :is([role="alert"], [aria-invalid="true"])) {
+  .mascot-smile {
+    opacity: 0;
+  }
+  .mascot-frown {
+    opacity: 1;
+  }
+  .mascot-face {
+    animation: mascot-shake 400ms ease-in-out;
+  }
+}
+
+/* Edge punya tombol tampilkan password sendiri; kita sudah menyediakannya. */
+.auth-scene input::-ms-reveal {
+  display: none;
+}
+
+@media (width >= 64rem) {
+  .auth-scene {
+    --look: 6px 1px; /* form ada di kanan */
+  }
+  .auth-sheet {
+    animation-name: auth-slide;
+  }
+}
+
+@keyframes auth-rise {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes auth-slide {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes wordmark-roll {
+  from {
+    opacity: 0;
+    transform: translateX(-1.2em) rotate(-360deg);
+  }
+}
+@keyframes wordmark-stamp {
+  from {
+    opacity: 0;
+    transform: scale(1.5) rotate(10deg);
+  }
+}
+@keyframes benefit-timer {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes mascot-pop {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes mascot-coin {
+  0% {
+    translate: 0 -260px;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  28%,
+  100% {
+    translate: 0 60px;
+  }
+}
+@keyframes mascot-catch {
+  0%,
+  25%,
+  46%,
+  100% {
+    transform: none;
+  }
+  31% {
+    transform: scale(1.03, 0.94);
+  }
+}
+@keyframes mascot-blink {
+  0%,
+  66%,
+  74%,
+  100% {
+    transform: none;
+  }
+  70% {
+    transform: scaleY(0.1);
+  }
+}
+@keyframes mascot-shake {
+  25% {
+    transform: translateX(-6px);
+  }
+  50% {
+    transform: translateX(6px);
+  }
+  75% {
+    transform: translateX(-3px);
+  }
+}
+
+/* Pindah Masuk <-> Daftar: isi form bergeser searah tab. */
+::view-transition-old(.auth-forward),
+::view-transition-old(.auth-back) {
+  animation: auth-out 120ms ease-in both;
+}
+::view-transition-new(.auth-forward),
+::view-transition-new(.auth-back) {
+  animation: auth-in 360ms 110ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+::view-transition-old(.auth-back),
+::view-transition-new(.auth-forward) {
+  --from: 48px;
+}
+::view-transition-old(.auth-forward),
+::view-transition-new(.auth-back) {
+  --from: -48px;
+}
+@keyframes auth-out {
+  to {
+    opacity: 0;
+    translate: var(--from);
+  }
+}
+@keyframes auth-in {
+  from {
+    opacity: 0;
+    translate: var(--from);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-sheet,
+  .mascot,
+  .mascot *,
+  .wordmark * {
+    animation: none !important;
+  }
+  /* Tanpa timer, manfaat hanya berganti saat dipilih. */
+  .benefit-timer {
+    display: none;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
