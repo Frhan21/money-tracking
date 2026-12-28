@@ -24,6 +24,11 @@ export const userRepository = {
         });
     },
 
+    async isActive(id: string) {
+        const user = await prisma.user.findUnique({ where: { id, deletedAt: null }, select: { id: true } });
+        return user !== null;
+    },
+
     async findByUsername(username: string) {
         return prisma.user.findUnique({
             where: { username, deletedAt: null },

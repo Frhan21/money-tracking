@@ -1,3 +1,4 @@
+import { AppError } from "@/lib/app-error";
 import type { LoginInput, RegisterInput } from "@/lib/validation/auth";
 import type { User } from "@/server/dto/user.dto";
 import { userRepository } from "@/server/repository/user.repository";
@@ -21,11 +22,11 @@ export const register = async (input: RegisterInput): Promise<User> => {
     ]);
 
     if (byEmail) {
-        throw new Error("Email sudah terdaftar");
+        throw new AppError(409, "Email sudah terdaftar");
     }
 
     if (byUser) {
-        throw new Error("Username sudah terdaftar");
+        throw new AppError(409, "Username sudah terdaftar");
     }
 
     const password = await hashPassword(input.password);
