@@ -192,7 +192,7 @@ GitHub OAuth App hanya menerima satu callback URL, jadi buat app terpisah untuk 
 Status: 400 validasi, 401 belum login, 404 tidak ada atau bukan milik user, 409 konflik, 500 lainnya.
 
 Jangan menulis `Response.json` langsung di route. Pakai objek `api` di `lib/api-response.ts` (`api.created("Wallet", wallet)`,
-`api.parseBody`, `api.error`). Service melempar `AppError(status, pesan)` dan route menangkapnya dengan `api.error(error)`.
+`api.error`) dan `utils` di `lib/api-utils.ts` untuk input (`utils.parseBody`, `utils.parseId`). Service melempar `AppError(status, pesan)` dan route menangkapnya dengan `api.error(error)`.
 
 ## 8. Environment
 

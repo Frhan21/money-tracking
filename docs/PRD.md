@@ -41,7 +41,8 @@ logout dari semua perangkat.
 ## 5. Aturan Bisnis
 
 - Mata uang hanya Rupiah (IDR). Semua nominal harus lebih dari 0 (saldo awal boleh 0).
-- Tipe transaksi mengikuti tipe kategorinya. Tipe kategori terkunci setelah dipakai.
+- Tipe transaksi mengikuti tipe kategorinya. Tipe kategori terkunci selama masih
+  dipakai data aktif (transaksi atau alokasi budget).
 - **Saldo wallet** = saldo awal + pemasukan − pengeluaran − kontribusi goal. Hanya data yang belum
   dihapus yang dihitung. Saldo boleh minus.
 - **Terkumpul di goal** = jumlah kontribusinya. Goal dibatalkan atau dihapus: kontribusinya ikut
@@ -49,8 +50,11 @@ logout dari semua perangkat.
 - **Budget:** jatah kategori = rencana pemasukan × persentase. Total persentase maksimal 100%. Hanya
   kategori pengeluaran. Realisasi = pengeluaran kategori itu pada periode kalender yang sedang berjalan
   (minggu mulai Senin, bulan, atau tahun), dibatasi tanggal mulai dan selesai plan.
+- Satu kategori hanya boleh sekali di satu budget plan, supaya realisasinya tidak terhitung dua kali. Alokasi
+  yang sudah dihapus tidak dihitung.
 - Wallet atau kategori yang masih dipakai data aktif tidak bisa dihapus.
-- Hapus = soft delete. Membuat lagi kategori atau alokasi yang pernah dihapus memulihkan baris lama.
+- Nama kategori tidak harus unik: satu pengguna boleh punya beberapa kategori dengan nama dan tipe yang sama.
+- Hapus = soft delete. Membuat lagi kategori atau alokasi yang pernah dihapus menghasilkan baris baru.
 
 ## 6. Alur Utama
 

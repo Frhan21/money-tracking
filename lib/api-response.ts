@@ -1,4 +1,3 @@
-import { z } from "zod";
 import { Prisma } from "@/app/generated/prisma/client";
 import { AppError } from "./app-error";
 
@@ -17,21 +16,6 @@ export const api = {
 
     deleted(label: string) {
         return success(`${label} berhasil dihapus`, null);
-    },
-
-    // Melempar AppError 400 beserta error per field jika input tidak sesuai schema.
-    async parseBody<T extends z.ZodType>(request: Request, schema: T): Promise<z.output<T>> {
-        const parsed = schema.safeParse(await request.json().catch(() => null));
-        if (!parsed.success) {
-            throw new AppError(400, "Input tidak valid", z.flattenError(parsed.error).fieldErrors);
-        }
-        return parsed.data;
-    },
-
-    // ID yang bukan UUID pasti tidak ada, jadi 404 tanpa perlu bertanya ke database.
-    parseId(id: string) {
-        if (!z.uuid().safeParse(id).success) throw new AppError(404, "Data tidak ditemukan");
-        return id;
     },
 
     error(error: unknown) {

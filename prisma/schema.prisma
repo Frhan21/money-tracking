@@ -132,7 +132,7 @@ model Category {
   transactions      Transaction[]
   budgetAllocations BudgetAllocation[]
 
-  @@unique([userId, name, type])
+  @@index([userId])
   @@map("categories")
 }
 
@@ -194,7 +194,7 @@ model BudgetAllocation {
   budgetPlan BudgetPlan @relation(fields: [budgetPlanId], references: [id], onDelete: Cascade)
   category   Category   @relation(fields: [categoryId], references: [id], onDelete: NoAction)
 
-  @@unique([budgetPlanId, categoryId])
+  @@index([budgetPlanId])
   @@index([categoryId])
   @@map("budget_allocations")
 }
