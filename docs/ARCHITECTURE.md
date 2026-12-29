@@ -92,9 +92,10 @@ users ──< wallets ──< transactions >── categories
 - Kolom dan index: `prisma/schema.prisma`; versi visual: `docs/database/schema.dbml`.
 - **Soft delete:** kecuali `accounts`, semua query memfilter `deletedAt: null`, termasuk relasi yang di-`include` dan agregasi.
 - **Uang:** `Decimal(15,2)`. Jumlahkan di database (`aggregate`/`groupBy`), jangan lewat `number`
-  berkali-kali. Ubah `Decimal` ke string sebelum dikirim ke Client Component.
+  berkali-kali. Service mengubah `Decimal` ke `number` (`toNumber()`) sebelum dikirim ke client.
 - **Tanggal:** kolom tanggal bertipe `DATE`; Prisma membacanya sebagai tengah malam UTC, jadi format
-  dengan `timeZone: "UTC"`.
+  dengan `timeZone: "UTC"`. Client mengirim tanggal sebagai `YYYY-MM-DD` tanpa jam, supaya harinya
+  tidak bergeser karena zona waktu.
 - **Nilai turunan** (saldo wallet, total goal, realisasi budget) dihitung saat dibaca, tidak disimpan.
 
 ## 6. Auth
