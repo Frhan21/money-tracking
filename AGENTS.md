@@ -133,7 +133,7 @@ server/
   service/        # aturan bisnis + cek kepemilikan; auth/ berisi config NextAuth dan requireUserId
   repository/     # query Prisma
   dto/            # tipe data yang keluar-masuk service dan repository
-lib/              # prisma.ts, api-response.ts, api-utils.ts, app-error.ts, utils.ts, validation/
+lib/              # prisma.ts, api-response.ts, api-utils.ts, app-error.ts, default-categories.ts, utils.ts, validation/
 hooks/            # custom hook React
 types/            # tambahan tipe (session NextAuth)
 proxy.ts          # redirect route yang butuh login (Next 16)

@@ -81,6 +81,7 @@ lib/
 ├── api-response.ts      # objek `api` untuk response
 ├── api-utils.ts         # objek `utils`: parseBody, parseId
 ├── app-error.ts         # AppError
+├── default-categories.ts # kategori bawaan untuk akun baru
 ├── utils.ts             # cn
 ├── format.ts            # format Rupiah dan tanggal (menyusul)
 └── validation/          # schema zod
@@ -103,7 +104,7 @@ users ──< wallets ──< transactions >── categories
 ```
 
 - Kolom dan index: `prisma/schema.prisma`; versi visual: `docs/database/schema.dbml`.
-- **Soft delete:** kecuali `accounts` dan `sessions`, semua query memfilter `deletedAt: null`, termasuk relasi yang
+- **Soft delete:** kecuali `accounts`, semua query memfilter `deletedAt: null`, termasuk relasi yang
   di-`include` dan agregasi. `onDelete: Cascade` tidak berlaku untuk soft delete, jadi data anak ikut
   di-soft-delete lewat query (contoh: hapus budget plan beserta alokasinya).
 - **Uang:** `Decimal(15,2)`. Jumlahkan di database (`aggregate`/`groupBy`), jangan lewat `number`
@@ -118,7 +119,7 @@ users ──< wallets ──< transactions >── categories
 ### Session
 
 - Session berupa JWT terenkripsi di cookie httpOnly (`sameSite=lax`, `secure` saat HTTPS). Ini bawaan
-  NextAuth. Tabel `sessions` ada di skema, tetapi tidak dipakai kode.
+  NextAuth. Tidak ada tabel session.
 - JWT dipakai karena provider Credentials di NextAuth v4 hanya mendukung strategi ini.
 - Masa berlaku **7 hari** (`session.maxAge`), karena datanya keuangan. Diperpanjang setiap kali client
   memanggil endpoint session (`SessionProvider` / `useSession`); `getServerSession` di Server Component

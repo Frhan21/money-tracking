@@ -6,8 +6,6 @@ import GithubProvider from "next-auth/providers/github";
 import GoogleProvider from "next-auth/providers/google";
 import { login, loginOAuth } from "./auth.service";
 
-export type SessionMode = "verify" | "rotate";
-
 export const authOptions: NextAuthOptions = {
     session: { strategy: "jwt", maxAge: 7 * 24 * 60 * 60 },
     pages: { signIn: "/login", error: "/login" },
