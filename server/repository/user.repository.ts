@@ -1,3 +1,4 @@
+import { defaultCategories } from "@/lib/default-categories";
 import { prisma } from "@/lib/prisma";
 import type { CreateUser } from "../dto/user.dto";
 
@@ -41,9 +42,10 @@ export const userRepository = {
         });
     },
 
+    // Nested create = satu transaksi: kalau kategori gagal dibuat, user juga batal dibuat.
     async createUser(input: CreateUser) {
         return prisma.user.create({
-            data: input,
+            data: { ...input, categories: { create: defaultCategories } },
             omit,
         });
     },
@@ -56,7 +58,11 @@ export const userRepository = {
 
     async createOAuthUser(input: CreateUser, provider: string, providerAccountId: string) {
         return prisma.user.create({
-            data: { ...input, accounts: { create: { provider, providerAccountId } } },
+            data: {
+                ...input,
+                accounts: { create: { provider, providerAccountId } },
+                categories: { create: defaultCategories },
+            },
             omit,
         });
     },
