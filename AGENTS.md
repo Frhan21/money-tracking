@@ -108,7 +108,8 @@ Berhenti dan minta persetujuan. Sebutkan command persisnya, branch tujuan, dan i
 - **Data**: Server Component untuk membaca; axios + TanStack Query untuk mutasi di client
 - **Auth**: NextAuth **v4** (Credentials + Google + GitHub), JWT tanpa adapter
 - **DB**: PostgreSQL + Prisma 7 (`prisma-client` + `@prisma/adapter-pg`), config di `prisma7.config.ts`
-- **Ditambah saat fiturnya dikerjakan**: zod, bcryptjs, next-themes
+- **Validasi & password**: zod, bcryptjs
+- **Ditambah saat fiturnya dikerjakan**: next-themes
 
 ## Commands
 
@@ -128,8 +129,13 @@ Struktur lengkap: `docs/ARCHITECTURE.md §4`. Tanpa folder `src/`.
 ```
 app/              # routes: (auth), (app), api
 components/       # ui/ (shadcn) + komponen aplikasi
-server/           # auth.ts, services/
-lib/              # prisma.ts, utils.ts, format.ts, validation/
+server/
+  service/        # aturan bisnis + cek kepemilikan; auth/ berisi config NextAuth dan requireUserId
+  repository/     # query Prisma
+  dto/            # tipe data yang keluar-masuk service dan repository
+lib/              # prisma.ts, api-response.ts, api-utils.ts, app-error.ts, utils.ts, validation/
+hooks/            # custom hook React
+types/            # tambahan tipe (session NextAuth)
 proxy.ts          # redirect route yang butuh login (Next 16)
 prisma/           # schema.prisma, migrations/
 ```
@@ -137,14 +143,14 @@ prisma/           # schema.prisma, migrations/
 ## Architecture Patterns
 
 ```
-Baca:  Server Component → server/services → Prisma → PostgreSQL
-Tulis: Client form → app/api (session + zod) → server/services → Prisma → PostgreSQL
+Baca:  Server Component → server/service → server/repository → Prisma → PostgreSQL
+Tulis: Client form → app/api (session + zod) → server/service → server/repository → Prisma → PostgreSQL
 ```
 
 Aturan batas layer (tidak boleh dilanggar):
 
-1. Route handler tipis: session → parse zod → service → JSON. Tidak ada query Prisma di route.
-2. Aturan bisnis dan cek kepemilikan ada di `server/services`, bukan hanya di `proxy.ts`.
+1. Route handler tipis: session → parse zod → service → JSON (lewat `api` dan `utils` di `lib/`). Query Prisma hanya di `server/repository`.
+2. Aturan bisnis dan cek kepemilikan ada di `server/service`, bukan hanya di `proxy.ts`. Kalau dilanggar, service melempar `AppError`.
 3. `userId` selalu dari session, tidak pernah dari input client.
 4. Semua query memfilter `deletedAt: null` (soft delete).
 5. Jangan kirim `passwordHash` atau objek `Decimal` mentah ke client.
